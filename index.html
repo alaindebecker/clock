@@ -1,6 +1,4 @@
 <!DOCTYPE html>
-
-
 <script>
 onload = function(){ 
 	dial = {
@@ -46,11 +44,10 @@ onresize = function(){
 	g.font = '40px sans-serif'
 	g.textBaseline = "middle";
 	g.textAlign = "center";
-	//draw()
 }
 draw = function(){
 	t = new Date()
-	t = { 
+	time = { 
 		month  : t.getMonth()+1,
 		day    : t.getDate(),
 		week   : t.getDay(), 
@@ -63,7 +60,9 @@ draw = function(){
 	g.clearRect(0, 0, g.canvas.width, g.canvas.height)
 	g.fill()
 	
-	g.beginPath()	
+	g.beginPath()
+	g.strokeStyle = "black"
+	g.fillStyle = "black"
 	for(k of Object.keys(dial)){
 		g.moveTo(Ox+size*dial[k].size, Oy)
 		g.arc(Ox, Oy, size*dial[k].size, 0, 2*Math.PI)
@@ -72,18 +71,28 @@ draw = function(){
 				x = Ox + size*dial[k].size*cos(i/dial[k].marks.length)
 				y = Oy + size*dial[k].size*sin(i/dial[k].marks.length)
 				g.fillText(dial[k].marks[i], x, y)
-				if(t[k]==i){
-					g.moveTo(Ox,Oy)
-					g.lineTo(x,y)
-					g.moveTo(x+30,y)
-					g.arc(x,y,30, 0, 2*Math.PI)
-				}
 		}
 	}
 	g.stroke()
+	
+	for(k of Object.keys(dial)){
+		g.beginPath()
+		x = Ox + size*dial[k].size*cos(time[k]/dial[k].marks.length)
+		y = Oy + size*dial[k].size*sin(time[k]/dial[k].marks.length)
+		g.moveTo(x+40,y)
+		g.arc(x,y,40, 0, 2*Math.PI)
+		g.fillStyle = "grey"
+		g.fill()
+
+		g.beginPath()
+		g.fillStyle = "white"
+		g.fillText(dial[k].marks[time[k]], x, y)
+		g.fill()
+	}
 }
 cos = function(t){ return Math.cos((t-.25)*2*Math.PI)}
 sin = function(t){ return Math.sin((t-.25)*2*Math.PI)}
 </script>
 
 <body><canvas></canvas></body>
+
