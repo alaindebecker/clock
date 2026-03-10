@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+
+<script>
+onload = function(){ 
+	dial = {
+		month  : { 
+			size: 2, 
+			marks: ["Dec", "Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov" ] },
+		day    : { 
+			size: 3,
+			marks: Array.from(Array(31).keys(), function(x){ return x==0?31:x}) },
+		week   : { 
+			size: 4,
+			marks: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"] },
+		hour   : { 
+			size: 6,
+			marks: Array.from(Array(12).keys(), function(x){ return x==0?12:x}) },
+		minute : { 
+			size: 7,
+			marks: Array.from(Array(60).keys(), function(x){ return x==0?60:x}) },
+		second : { 
+			size: 8,
+			marks: Array.from(Array(60).keys(), function(x){ return x==0?60:x}) },
+	}
+	m = 0
+	for(k of Object.keys(dial))
+		if(m<dial[k].size)
+			m = dial[k].size
+
+	onresize()
+	setInterval(draw, 500)
+}
+onresize = function(){
+	g = document.querySelector("canvas")
+	g.style.width  = innerWidth +"px"
+	g.style.height = innerHeight+"px"
+	g.width  = 4*innerWidth
+	g.height = 4*innerHeight
+	
+	Ox = g.width/2
+	Oy = g.height/2
+	size = Math.min(Ox, Oy)/(m+2)	
+
+	g = g.getContext("2d")
+	g.font = '40px sans-serif'
+	g.textBaseline = "middle";
+	g.textAlign = "center";
+	//draw()
+}
+draw = function(){
+	t = new Date()
+	t = { 
+		month  : t.getMonth()+1,
+		day    : t.getDate(),
+		week   : t.getDay(), 
+		hour   : t.getHours()%12,
+		minute : t.getMinutes(),
+		second : t.getSeconds(),
+	}	
+
+	g.beginPath()	
+	g.clearRect(0, 0, g.canvas.width, g.canvas.height)
+	g.fill()
+	
+	g.beginPath()	
+	for(k of Object.keys(dial)){
+		g.moveTo(Ox+size*dial[k].size, Oy)
+		g.arc(Ox, Oy, size*dial[k].size, 0, 2*Math.PI)
+		for(m=0; m<dial[k].marks.length; m++)
+			for(i=0; i<dial[k].marks.length; i++){
+				x = Ox + size*dial[k].size*cos(i/dial[k].marks.length)
+				y = Oy + size*dial[k].size*sin(i/dial[k].marks.length)
+				g.fillText(dial[k].marks[i], x, y)
+				if(t[k]==i){
+					g.moveTo(Ox,Oy)
+					g.lineTo(x,y)
+					g.moveTo(x+30,y)
+					g.arc(x,y,30, 0, 2*Math.PI)
+				}
+		}
+	}
+	g.stroke()
+}
+cos = function(t){ return Math.cos((t-.25)*2*Math.PI)}
+sin = function(t){ return Math.sin((t-.25)*2*Math.PI)}
+</script>
+
+<body><canvas></canvas></body>
